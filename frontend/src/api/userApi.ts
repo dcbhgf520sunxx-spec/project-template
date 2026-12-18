@@ -1,5 +1,5 @@
 import type { PageResult } from '../types/api';
-import type { HrPerson, UserFormValues, UserRecord } from '../modules/user/types';
+import type { UserFormValues, UserRecord } from '../modules/user/types';
 import { request, unwrap } from './requestClient';
 import { arrayContract, objectContract } from './responseContract';
 
@@ -33,7 +33,6 @@ const userContract = objectContract<UserResponse>(['id', 'employee_no', 'real_na
 const userOptionContract = objectContract<Pick<UserResponse, 'id' | 'employee_no' | 'real_name'>>(['id', 'employee_no', 'real_name']);
 const userIdContract = objectContract<{ id: number }>(['id']);
 const availableContract = objectContract<{ available: boolean }>(['available']);
-const hrPersonContract = objectContract<{ employee_no: string; real_name: string; phone?: string }>(['employee_no', 'real_name']);
 const userListContract = objectContract<{ list: UserResponse[]; total: number; page: number; pageSize: number }>(
   ['list', 'total', 'page', 'pageSize'],
   { list: arrayContract(userContract) }
@@ -155,16 +154,4 @@ export async function checkPhone(phone: string, excludeId?: string) {
   return unwrap<{ available: boolean }>(request.get('/users/check-phone', {
     params: { phone, excludeId }
   }), availableContract);
-}
-
-export async function searchHrPersons(keyword: string): Promise<HrPerson[]> {
-  const rows = await unwrap<Array<{ employee_no: string; real_name: string; phone?: string }>>(
-    request.get('/users/hr-search', { params: { keyword } }),
-    arrayContract(hrPersonContract)
-  );
-  return rows.map((row) => ({
-    employeeNo: row.employee_no,
-    realName: row.real_name,
-    phone: row.phone || ''
-  }));
 }
