@@ -20,9 +20,3 @@ export type UserFormValues = Record<string, unknown> & {
   roleIds: string[];
   password?: string;
 };
-
-export type HrPerson = {
-  employeeNo: string;
-  realName: string;
-  phone?: string;
-};

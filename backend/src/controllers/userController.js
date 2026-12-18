@@ -335,22 +335,3 @@ exports.checkEmployeeNo = async (req, res) => {
     res.status(500).json({ code: 500, message: '查询失败', data: null })
   }
 }
-
-/** 从外部 HR 系统搜索人员 */
-exports.hrSearch = async (req, res) => {
-  try {
-    const { keyword } = req.query
-    if (!keyword || keyword.trim().length < 1) return res.json({ code: 0, message: 'success', data: [] })
-    const HR_URL = process.env.HR_API_URL
-    if (!HR_URL) return fail(res, 503, 503, 'HR系统地址未配置')
-    const response = await fetch(`${HR_URL}/shr/person/byCode?finService=1`)
-    if (!response.ok) return res.status(502).json({ code: 502, message: 'HR系统暂不可用', data: [] })
-    const body = await response.json()
-    const kw = keyword.trim().toLowerCase()
-    const persons = (body.data || []).filter(p => (p.code && p.code.toLowerCase().includes(kw)) || (p.userName && p.userName.toLowerCase().includes(kw))).slice(0, 20).map(p => ({ employee_no: p.code, real_name: p.userName, phone: p.phone || '' }))
-    res.json({ code: 0, message: 'success', data: persons })
-  } catch (err) {
-    console.error('HR search error:', err)
-    res.status(502).json({ code: 502, message: 'HR系统暂不可用', data: [] })
-  }
-}
